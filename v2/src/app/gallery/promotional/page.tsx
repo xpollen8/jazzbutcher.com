@@ -7,6 +7,7 @@ const gallery = [
 	{
     src: "/images/promo/Promotional_Sikkorskis.jpg",
 		alt: "Glass promo",
+		credit: "Random Ebay Auction",
 		added: "2026-12-16",
   },
 	{

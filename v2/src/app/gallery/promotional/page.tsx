@@ -5,6 +5,18 @@ import MyLink from '@/components/MyLink';
 
 const gallery = [
 	{
+    src: "/images/promo/Promotional_Sikkorskis.jpg",
+		alt: "Glass promo",
+		added: "2026-12-16",
+  },
+	{
+    src: "/images/promo/Promotional_BigTime_MaxEider.jpg",
+		credit_date: "1987",
+		alt: "BigTime promo pictures",
+		credit: "Alastair Indge",
+		added: "2026-12-16",
+  },
+	{
     src: "/images/19850628/19850628_poster.jpg",
 		credit_date: "1985",
 		alt: "Glass gig poster",

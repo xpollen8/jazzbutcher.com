@@ -20,6 +20,15 @@ type NewsItemType = {
 
 const recentNews = [
 	{
+		subject: `Promotional Materials`,
+		dt: '2026-12-16',
+		category: 'media',
+		link: `/gallery/promotional`,
+		body: <>
+			Added Glass-era Sikkorskis, and BigTime Max Eider promo pictures.
+		</>
+	},
+	{
 		subject: `Tour Stories`,
 		dt: '2026-10-15',
 		category: 'media',

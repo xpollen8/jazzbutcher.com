@@ -5,6 +5,7 @@ import moment from 'moment';
 import * as XLSX from 'xlsx';
 
 import { personName } from '@/lib/defines';
+import { buildCreditSummaryIndex, lookupCreditSummary, type CreditSummary } from '@/lib/creditSummary';
 import { removeHTML } from '@/components/GenericWeb';
 import { parseCaptionsSourcesEtc, localDate, returnResults, type HashedType, type CommentType } from '@/lib/utils';
 
@@ -20,6 +21,22 @@ import lyricsStatic from '@/../public/data/lyrics.json';
 import releasesStatic from '@/../public/data/releases.json';
 
 const cache: HashedType = {};
+let creditSummaryIndex: Map<string, CreditSummary> | null = null;
+
+const getCreditSummaryIndex = () => {
+	if (!creditSummaryIndex) {
+		creditSummaryIndex = buildCreditSummaryIndex({
+			gigtexts: gigtextsStatic?.results,
+			gigmedias: gigmediasStatic?.results,
+			gigsongs: gigsongsStatic?.results,
+			presses: pressesStatic?.results,
+			medias: mediasStatic?.results,
+			lyrics: lyricsStatic?.results,
+			jbclist: jbclistStatic as Record<string, Array<{ from?: string | null; date?: string | null }>>,
+		});
+	}
+	return creditSummaryIndex;
+};
 
 const deHTDBifyText = (v?: string) => v?.replace(/&#34;/g, "'").replace(/&#39;/g, "'").replace(/&#41;/g, ")").replace(/&#36;/g, "$").replace(/YourTown,/, '').replace(/USofA/, '').replace(/\n/g, '<p />').replace(/\\t/g, ' ').replace(/&#92;/g, '').replace(/&#61;/g, '=').replace(/&#35;/g, '@').replace(/\[at\]/g, '@').replace(/-remove-/g, '').replace(/\[remove\]/g, '@').replace(/&amp;/g, '&').replace(/&eacute;/g, 'é').replace(/&oacute;/g, 'ó').replace(/&ntilde;/g, 'ñ').replace(/&auml;/g, 'ä').replace(/&Delta;/g, 'Δ').replace(/&Sigma;/g, 'Σ').replace(/â€ž/g, '&quot;').replace(/â€œ/g, '&quot;').replace(/â€“/g, '-').replace(/â€™/g, "'") .replace(/â€/g, '&quot;')|| '';
 
@@ -691,6 +708,9 @@ const apiData = async (path: string, args?: any, formData?: any): Promise<Hashed
 					pictures,
 					lyricmedia: findRecent(lyricmedia, ['credit_date'], makeOptions(args, 'lyricmedia')),
 				}
+			}
+			case 'credit_summary': {
+				return lookupCreditSummary(getCreditSummaryIndex(), typeof args === 'string' ? args : args?.person);
 			}
 			case 'releases_by_performer': {
 				const useArgs = args?.replace(/%22/g, '')?.replace(/%20/g, ' ');

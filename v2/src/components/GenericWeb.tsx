@@ -1,6 +1,7 @@
 import { dateDiff, parseDate, parseDomain, linkInternal, linkExternal } from '@/lib/utils';
 import * as defines from '@/lib/defines';
 import { expandAll } from '@/lib/defines';
+import CreditPopover from '@/components/CreditPopover';
 
 const	genericWeb = ({ x, g, u, t, s, d, p }: {
 	x?: string
@@ -17,30 +18,39 @@ const	genericWeb = ({ x, g, u, t, s, d, p }: {
 	const pattern = new RegExp(/(FMA[A-Z0-9]*)/);
 	const FMAraw = cleanG?.match(pattern);
 	if (g === '-UNKNOWN-') return;
-	return (
-		(x || g || u || parseDate(d)) && <span className={s}>
+	const linkContent = (() => {
+		if (g?.trim().startsWith('http')) {
+			if (u) {
+				return linkExternal(u, g)
+			} else {
+				return linkExternal(g, parseDomain(g))
+			}
+		} else {
+			if (u && !FMAraw) {
+				if (cleanG?.length) return linkInternal(u, cleanG);
+				return linkExternal(u, parseDomain(u))
+			} else {
+				// auto-link Fishy Mansions Archives
+				if (FMAraw) return linkInternal(`/fma/${FMAraw[0]}`, g);
+				// only auto link to there's a chance it was a dated gig* thing
+				if (cleanG) return linkInternal(`/contributions/${cleanG}`, cleanG);
+				return cleanG;
+			}
+		}
+	})();
+	const hasCreditPopover = s === 'credit' && Boolean(cleanG?.trim()) && !g?.trim().startsWith('http');
+	const creditBody = (
+		<>
 			{(t) && <><b>{t}</b>:{' '}</>}
 			{(x) && <>{x}</>}
-			{(() => {
-				if (g?.trim().startsWith('http')) {
-					if (u) {
-						return linkExternal(u, g)
-					} else {
-						return linkExternal(g, parseDomain(g))
-					}
-				} else {
-					if (u && !FMAraw) {
-						if (cleanG?.length) return linkInternal(u, cleanG);
-						return linkExternal(u, parseDomain(u))
-					} else {
-						// auto-link Fishy Mansions Archives
-						if (FMAraw) return linkInternal(`/fma/${FMAraw[0]}`, g);
-						// only auto link to there's a chance it was a dated gig* thing
-						if (cleanG) return linkInternal(`/contributions/${cleanG}`, cleanG);
-						return cleanG;
-					}
-				}
-			})()}
+			{linkContent}
+		</>
+	);
+	return (
+		(x || g || u || parseDate(d)) && <span className={s}>
+			{hasCreditPopover && cleanG ? (
+				<CreditPopover person={cleanG}>{creditBody}</CreditPopover>
+			) : creditBody}
 			{(p) && <>{' - '}({p})</>}
 			{(parseDate(d)) && dateDiff(d, ' ')}
 		</span>
